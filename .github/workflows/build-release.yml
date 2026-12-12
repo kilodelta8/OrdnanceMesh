@@ -80,6 +80,7 @@ jobs:
           sed -i 's/jcenter()/mavenCentral()/g' "$HOME/.pub-cache/hosted/pub.dev/flutter_libserialport-"*/android/build.gradle
           grep -q 'namespace ' "$HOME/.pub-cache/hosted/pub.dev/flutter_libserialport-"*/android/build.gradle || \
             sed -i 's/android {/android {\n    namespace "org.sigrok.flutter_libserialport"/' "$HOME/.pub-cache/hosted/pub.dev/flutter_libserialport-"*/android/build.gradle
+          python3 -c 'import glob,re,pathlib; [pathlib.Path(f).write_text(re.sub(r"(compileSdk(?:Version)?\s*=?\s*)(?:2\d|3[0-4])\b", r"\g<1>35", pathlib.Path(f).read_text())) for f in glob.glob(str(pathlib.Path.home() / ".pub-cache/hosted/pub.dev/*/android/build.gradle"))]'
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk ../OrdnanceMesh-android.apk
       - uses: actions/upload-artifact@v4
