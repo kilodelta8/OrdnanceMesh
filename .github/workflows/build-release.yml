@@ -77,6 +77,9 @@ jobs:
         working-directory: mobile
         run: |
           flutter pub get
+          sed -i 's/jcenter()/mavenCentral()/g' "$HOME/.pub-cache/hosted/pub.dev/flutter_libserialport-"*/android/build.gradle
+          grep -q 'namespace ' "$HOME/.pub-cache/hosted/pub.dev/flutter_libserialport-"*/android/build.gradle || \
+            sed -i 's/android {/android {\n    namespace "org.sigrok.flutter_libserialport"/' "$HOME/.pub-cache/hosted/pub.dev/flutter_libserialport-"*/android/build.gradle
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk ../OrdnanceMesh-android.apk
       - uses: actions/upload-artifact@v4
@@ -165,6 +168,9 @@ jobs:
   macos:
     needs: verify
     runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -189,6 +195,9 @@ jobs:
   ios:
     needs: verify
     runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
