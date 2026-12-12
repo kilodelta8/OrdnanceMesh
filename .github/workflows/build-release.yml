@@ -115,11 +115,11 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: ${{ env.FLUTTER_CHANNEL }}
-          architecture: arm64
-          cache: true
+      - name: Install Flutter SDK from Git (Linux ARM64)
+        run: |
+          git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" --version
       - name: Linux build deps (GTK, serial port, sqlite)
         run: |
           sudo apt-get update
@@ -142,6 +142,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install unzip for flutter-action
+        shell: pwsh
+        run: choco install unzip -y
       - uses: subosito/flutter-action@v2
         with:
           channel: ${{ env.FLUTTER_CHANNEL }}
@@ -168,6 +171,8 @@ jobs:
         with:
           channel: ${{ env.FLUTTER_CHANNEL }}
           cache: true
+      - name: Install libserialport build tools
+        run: brew install automake libtool
       - name: Build and zip .app
         working-directory: mobile
         run: |
