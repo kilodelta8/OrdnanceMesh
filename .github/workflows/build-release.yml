@@ -1,0 +1,221 @@
+## @file build-release.yml
+## @brief Multi-platform CI: analyze + test, then build and release OrdnanceMesh.
+## @details Flow: `verify` (flutter analyze, flutter test, Python syntax) gates every
+##          platform build. On `release: published`, the `publish` job attaches all
+##          bundles to the GitHub Release so the Pages download buttons
+##          (`/releases/latest/download/<asset>`) resolve to real files.
+##
+##          Asset names are a public contract (docs/site links to them):
+##            OrdnanceMesh-android.apk          OrdnanceMesh-linux-x86_64.tar.gz
+##            OrdnanceMesh-linux-arm64.tar.gz   OrdnanceMesh-windows-x64.zip
+##            OrdnanceMesh-macos.zip            OrdnanceMesh-ios-unsigned.ipa
+## @note iOS is built with --no-codesign: it proves the Xcode project compiles and
+##       yields an unsigned IPA for sideloading (AltStore / Sideloadly re-sign it).
+## @note The Pi/ARM64 job needs the free `ubuntu-24.04-arm` runner; building natively
+##       beats cross-compiling GTK + libserialport for aarch64.
+## @author OrdnanceMesh Project
+## @license Apache-2.0
+name: Build OrdnanceMesh Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "rpi5/src/*.py"
+      - ".github/workflows/build-release.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+## Cancel superseded runs on the same ref so a burst of pushes doesn't queue five macOS builds.
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_CHANNEL: stable
+
+jobs:
+  ## Gate: nothing builds unless analysis, tests and Python syntax are green.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Install native libs for sqflite_common_ffi tests
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Flutter pub get / analyze / test
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: Python syntax check (relay API)
+        run: python3 -m py_compile rpi5/src/ordnance.api.py
+
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Build release APK
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk ../OrdnanceMesh-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrdnanceMesh-android
+          path: OrdnanceMesh-android.apk
+
+  linux-x86_64:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Linux build deps (GTK, serial port, sqlite)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libserialport-dev libsqlite3-dev
+      - name: Build and package
+        working-directory: mobile
+        run: |
+          flutter config --enable-linux-desktop
+          flutter pub get
+          flutter build linux --release
+          cp linux/packaging/* build/linux/x64/release/bundle/
+          tar -czf ../OrdnanceMesh-linux-x86_64.tar.gz -C build/linux/x64/release bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrdnanceMesh-linux-x86_64
+          path: OrdnanceMesh-linux-x86_64.tar.gz
+
+  linux-arm64:
+    needs: verify
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          architecture: arm64
+          cache: true
+      - name: Linux build deps (GTK, serial port, sqlite)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libserialport-dev libsqlite3-dev
+      - name: Build and package (Pi 4/5, 64-bit OS)
+        working-directory: mobile
+        run: |
+          flutter config --enable-linux-desktop
+          flutter pub get
+          flutter build linux --release
+          cp linux/packaging/* build/linux/arm64/release/bundle/
+          tar -czf ../OrdnanceMesh-linux-arm64.tar.gz -C build/linux/arm64/release bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrdnanceMesh-linux-arm64
+          path: OrdnanceMesh-linux-arm64.tar.gz
+
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Build and zip portable bundle
+        working-directory: mobile
+        shell: pwsh
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+          flutter build windows --release
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ../OrdnanceMesh-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrdnanceMesh-windows-x64
+          path: OrdnanceMesh-windows-x64.zip
+
+  macos:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Build and zip .app
+        working-directory: mobile
+        run: |
+          flutter config --enable-macos-desktop
+          flutter pub get
+          flutter build macos --release
+          # ditto keeps symlinks/resource forks that plain `zip` mangles inside .app bundles.
+          ditto -c -k --keepParent build/macos/Build/Products/Release/ordnance_mesh.app ../OrdnanceMesh-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrdnanceMesh-macos
+          path: OrdnanceMesh-macos.zip
+
+  ios:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Unsigned iOS build (compile check) and sideload IPA
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry ../OrdnanceMesh-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrdnanceMesh-ios-unsigned
+          path: OrdnanceMesh-ios-unsigned.ipa
+
+  ## Only on `release: published`: collect every bundle and attach it to the release.
+  publish:
+    if: github.event_name == 'release'
+    needs: [android, linux-x86_64, linux-arm64, windows, macos, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach assets to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -l dist
+          gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber --repo "${{ github.repository }}"

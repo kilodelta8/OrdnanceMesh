@@ -1,7 +1,18 @@
+## @file pubspec.yaml
+## @brief Flutter package manifest for the OrdnanceMesh client (v0.2.0).
+## @details One codebase, six targets: Android, iOS, Linux x86_64, Linux ARM64
+##          (Raspberry Pi), macOS and Windows. Notes on the less obvious deps:
+##          - sqflite              : SQLite on Android/iOS.
+##          - sqflite_common_ffi   : the same API on desktop/Pi via native sqlite3.
+##          - flutter_blue_plus    : BLE to Meshtastic / MeshCore carry nodes.
+##          - flutter_libserialport: USB-Serial on Linux/macOS/Windows.
+##          - usb_serial           : USB-Serial over OTG on Android.
+## @author OrdnanceMesh Project
+## @license Apache-2.0
 name: ordnance_mesh
-description: OrdnanceMesh unified off-grid companion app for Android & iOS.
+description: OrdnanceMesh unified off-grid tactical comms client for Meshtastic, MeshCore and OrdnanceBox.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -11,6 +22,25 @@ dependencies:
     sdk: flutter
   http: ^1.2.0
   geolocator: ^13.0.0
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  flutter_blue_plus: ^1.34.5
+  sqflite: ^2.4.7
+  sqflite_common_ffi: ^2.4.8
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
+  web_socket_channel: ^3.0.3
+  url_launcher: ^6.3.3
+  file_picker: ^13.6.1
+  flutter_libserialport: ^0.6.0
+  usb_serial: ^0.6.0
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: any
 
 flutter:
   uses-material-design: true

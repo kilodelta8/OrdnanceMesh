@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @file AndroidManifest.xml
+  @brief Android manifest for OrdnanceMesh: BLE, USB-OTG serial, GPS and cleartext relay LAN.
+  @details Permission rationale (kept here so nobody "cleans up" something load-bearing):
+           - INTERNET                 : relay HTTP + WebSocket on 10.88.x.1.
+           - BLUETOOTH_SCAN/CONNECT   : Android 12+ runtime BLE permissions for carry nodes.
+           - BLUETOOTH / _ADMIN       : legacy equivalents, capped at API 30 where they apply.
+           - ACCESS_FINE_LOCATION     : own GPS fix AND required for BLE scans on Android 11 and older.
+           - CHANGE_NETWORK_STATE     : lets the app prefer the relay Wi-Fi even though Android flags it
+                                        as "no internet" (otherwise traffic can leak to cellular).
+           - usb.host (not required)  : USB-OTG serial to T1000-E / RAK4631 / T-Deck; optional so
+                                        tablets without OTG can still install the APK.
+  @note usesCleartextTraffic is on because the relay control port has no TLS and the
+        LAN is a closed 10.88.0.0/16 network. Do not ship this to a public-internet app.
+  @author OrdnanceMesh Project
+  @license Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
+    <application
+        android:label="OrdnanceMesh"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Theme shown while the Flutter engine boots; Flutter swaps it out afterwards. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Required by the Flutter tool to generate the plugin registrant. Do not remove. -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Lets Flutter's text plugin find PROCESS_TEXT handlers (Android 11 package visibility). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- url_launcher needs to resolve http/https/mumble handlers on Android 11+. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="mumble" />
+        </intent>
+    </queries>
+</manifest>

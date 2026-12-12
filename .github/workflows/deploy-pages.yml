@@ -1,0 +1,43 @@
+## @file deploy-pages.yml
+## @brief Publish the static OrdnanceMesh site (docs/site) to GitHub Pages.
+## @details Triggers whenever anything under docs/site changes on main (or by hand).
+##          One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
+##          We deploy only docs/site, not all of docs/, because the rest of docs/
+##          holds phase notes and .docx drafts that shouldn't be public web content.
+## @author OrdnanceMesh Project
+## @license Apache-2.0
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/site/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+## Least privilege needed by actions/deploy-pages (OIDC token + pages write).
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+## One deploy at a time; let an in-flight deploy finish rather than leave Pages half-updated.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/site
+      - id: deployment
+        uses: actions/deploy-pages@v4

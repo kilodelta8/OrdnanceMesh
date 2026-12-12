@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  @file index.html
+  @brief OrdnanceMesh project site (GitHub Pages).
+  @details Single static page: overview, features, download buttons, quick start
+           and sister-repo links. Download links use GitHub's stable
+           /releases/latest/download/<asset> redirect, so they never need editing
+           when a new version ships; app.js only decorates them with the version tag.
+  @author OrdnanceMesh Project
+  @license Apache-2.0
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrdnanceMesh: off-grid tactical comms client</title>
+  <meta name="description" content="Unified Meshtastic + MeshCore client with offline maps, BLE/USB-Serial carry-node pairing and OrdnanceBox relay support.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="tag">OFF-GRID // CROSS-PLATFORM // OPEN SOURCE</p>
+    <h1>Ordnance<span>Mesh</span></h1>
+    <p class="lead">One client for Meshtastic and MeshCore. Pair a carry node directly, or ride an OrdnanceBox relay into ATAK.</p>
+    <p><a class="btn" href="#download">Download</a> <a class="btn ghost" href="https://github.com/kilodelta8/OrdnanceMesh">Source</a></p>
+    <p class="ver" id="version">latest release</p>
+  </header>
+
+  <main>
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>OrdnanceMesh merges <strong>[MT]</strong> Meshtastic and <strong>[MC]</strong> MeshCore traffic into one chat and one tactical map. Operators can run completely independent on a personal carry node (SenseCAP T1000-E, RAK4631 WisBlock, LilyGO T-Deck Plus), or connect to an <strong>OrdnanceBox</strong> relay for bridging, OpenTAKServer CoT injection and Starlink uplink.</p>
+    </section>
+
+    <section id="features">
+      <h2>Features</h2>
+      <div class="grid">
+        <article><h3>Direct BLE &amp; USB-Serial</h3><p>Pair carry nodes over Bluetooth LE or USB (Android OTG, Linux/Pi, macOS, Windows). iOS uses BLE or LAN because Apple limits USB serial to MFi hardware.</p></article>
+        <article><h3>Offline MBTiles Map</h3><p>Load a local raster <code>.mbtiles</code> archive. Own GPS fix, heard nodes and dropped pins, with tap-to-inspect. Falls back to a labelled grid.</p></article>
+        <article><h3>SQLite Persistence</h3><p>Chat, node positions, pins and the outbound retry queue survive restarts and power cuts. WAL mode on every OS.</p></article>
+        <article><h3>Real-Time WebSockets</h3><p>Live chat, relay telemetry and CoT beacons from the OrdnanceBox, with exponential-backoff reconnect and automatic HTTP polling fallback.</p></article>
+        <article><h3>Red-Light Night Vision</h3><p>One toggle drops the whole UI to dim reds to protect dark adaptation. Remembered across launches.</p></article>
+        <article><h3>Glove-Friendly Controls</h3><p>Oversized <em>Send PLI</em> and <em>Drop PIN</em> buttons float over the map; editable quick-reply chips for one-tap radio traffic.</p></article>
+      </div>
+    </section>
+
+    <section id="download">
+      <h2>Download</h2>
+      <div class="grid dl">
+        <a class="card" data-os="android" href="https://github.com/kilodelta8/OrdnanceMesh/releases/latest/download/OrdnanceMesh-android.apk"><b>Android</b><span>OrdnanceMesh-android.apk</span></a>
+        <a class="card" data-os="linux" href="https://github.com/kilodelta8/OrdnanceMesh/releases/latest/download/OrdnanceMesh-linux-x86_64.tar.gz"><b>Linux x86_64</b><span>.tar.gz bundle</span></a>
+        <a class="card" data-os="pi" href="https://github.com/kilodelta8/OrdnanceMesh/releases/latest/download/OrdnanceMesh-linux-arm64.tar.gz"><b>Raspberry Pi (ARM64)</b><span>Pi 4 / 5, 64-bit OS</span></a>
+        <a class="card" data-os="mac" href="https://github.com/kilodelta8/OrdnanceMesh/releases/latest/download/OrdnanceMesh-macos.zip"><b>macOS</b><span>.app in a .zip</span></a>
+        <a class="card" data-os="windows" href="https://github.com/kilodelta8/OrdnanceMesh/releases/latest/download/OrdnanceMesh-windows-x64.zip"><b>Windows</b><span>portable .zip</span></a>
+      </div>
+      <h3>iOS (sideload)</h3>
+      <p>There is no App Store build. Download <a href="https://github.com/kilodelta8/OrdnanceMesh/releases/latest/download/OrdnanceMesh-ios-unsigned.ipa">OrdnanceMesh-ios-unsigned.ipa</a> and install it with AltStore or Sideloadly using your own Apple ID (it is re-signed on your device; free accounts must refresh every 7 days). Or build from source with Xcode.</p>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quick start</h2>
+      <ol>
+        <li>Install the build for your device and open <b>Settings</b>: set your callsign, team colour and default transport.</li>
+        <li><b>Direct radio:</b> open <b>Link</b>, tap Scan under Bluetooth LE or USB-Serial, then pick your carry node.</li>
+        <li><b>OrdnanceBox:</b> join its Wi-Fi (<code>10.88.0.1</code>) or plug into the wired LAN (<code>10.88.1.1</code>); the app connects automatically in Auto mode.</li>
+        <li>Optional: copy a raster <code>.mbtiles</code> file to the device and select it in Settings for the offline map.</li>
+        <li>On the <b>Map</b>, hit <b>Send PLI</b> to announce yourself or <b>Drop PIN</b> to mark a point.</li>
+      </ol>
+    </section>
+
+    <section id="ecosystem">
+      <h2>Ecosystem</h2>
+      <ul>
+        <li><a href="https://github.com/kilodelta8/OrdnanceOS">OrdnanceOS</a>: the field operating system image.</li>
+        <li><a href="https://github.com/kilodelta8/OrdnanceBox">OrdnanceBox</a>: the headless relay appliance (Raspberry Pi 5, dual-mesh bridge, OpenTAKServer, NOMAD, Mumble).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer><p>OrdnanceMesh Project &middot; Apache-2.0 &middot; <a href="https://github.com/kilodelta8/OrdnanceMesh">GitHub</a></p></footer>
+  <script src="app.js"></script>
+</body>
+</html>

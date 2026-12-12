@@ -1,0 +1,58 @@
+/**
+ * @file style.css
+ * @brief Dark / tactical theme for the OrdnanceMesh Pages site.
+ * @details Olive-green on near-black, high contrast, monospace accents. Mobile
+ *          first: the grid collapses to one column on phones because people
+ *          will open this link from the field, on a handset.
+ * @author OrdnanceMesh Project
+ * @license Apache-2.0
+ */
+:root {
+  --bg: #0b0f0d;
+  --panel: #131b17;
+  --line: #24352d;
+  --fg: #d7e2db;
+  --muted: #8fa398;
+  --accent: #5fbf8f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+code { background: var(--panel); padding: 0 .3em; border-radius: 3px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.hero {
+  text-align: center;
+  padding: 4rem 1.2rem 3rem;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 0%, #17261f 0%, var(--bg) 70%);
+}
+.hero h1 { font-size: clamp(2.4rem, 8vw, 4.5rem); margin: .2em 0; letter-spacing: .04em; }
+.hero h1 span { color: var(--accent); }
+.tag { color: var(--muted); font: .8rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; }
+.lead { max-width: 40rem; margin: 0 auto 1.5rem; color: var(--muted); font-size: 1.15rem; }
+.ver { color: var(--muted); font: .85rem ui-monospace, Menlo, Consolas, monospace; }
+.btn {
+  display: inline-block; padding: .8rem 1.6rem; margin: .3rem;
+  background: var(--accent); color: #04110a; font-weight: 700;
+  border-radius: 6px; text-decoration: none;
+}
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
+section { margin: 2.5rem 0; }
+h2 { border-left: 4px solid var(--accent); padding-left: .6rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+article, .card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 1rem 1.2rem;
+}
+article h3 { margin-top: 0; color: var(--accent); }
+.card { display: flex; flex-direction: column; text-decoration: none; color: var(--fg); transition: border-color .15s; }
+.card:hover, .card.match { border-color: var(--accent); }
+.card b { font-size: 1.1rem; }
+.card span { color: var(--muted); font-size: .85rem; }
+footer { text-align: center; color: var(--muted); padding: 2rem 1rem; border-top: 1px solid var(--line); }
+@media (max-width: 480px) { .hero { padding-top: 2.5rem; } }

@@ -1,0 +1,24 @@
+## @file 99-ordnancemesh-serial.rules
+## @brief udev rules so a normal user can open carry-node USB-Serial ports.
+## @details Without these, /dev/ttyACM* and /dev/ttyUSB* are root:dialout and the
+##          app reports "permission denied". Install with:
+##            sudo cp 99-ordnancemesh-serial.rules /etc/udev/rules.d/
+##            sudo udevadm control --reload && sudo udevadm trigger
+##            sudo usermod -aG dialout $USER   # then log out/in
+## @note We match by VID only (never by serial): cheap CP2102 boards frequently
+##       share one identical serial number, so serial-based rules collide.
+##       Also stop ModemManager from probing the nodes as modems.
+## @author OrdnanceMesh Project
+## @license Apache-2.0
+
+# Silicon Labs CP210x (many RAK / DIY boards)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", MODE="0660", GROUP="dialout", ENV{ID_MM_DEVICE_IGNORE}="1"
+# WCH CH340/CH9102 (LilyGO T-Deck, T-Beam)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", MODE="0660", GROUP="dialout", ENV{ID_MM_DEVICE_IGNORE}="1"
+# Espressif native USB (ESP32-S3 T-Deck Plus)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", MODE="0660", GROUP="dialout", ENV{ID_MM_DEVICE_IGNORE}="1"
+# Nordic / Adafruit nRF52 bootloader CDC (RAK4631 WisBlock)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="239a", MODE="0660", GROUP="dialout", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1915", MODE="0660", GROUP="dialout", ENV{ID_MM_DEVICE_IGNORE}="1"
+# Seeed T1000-E
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2886", MODE="0660", GROUP="dialout", ENV{ID_MM_DEVICE_IGNORE}="1"

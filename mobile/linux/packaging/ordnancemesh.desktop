@@ -1,0 +1,15 @@
+## @file ordnancemesh.desktop
+## @brief Freedesktop launcher entry for the Linux / Raspberry Pi bundle.
+## @details Install to ~/.local/share/applications/ and point Exec at the unpacked
+##          bundle (the CI tarball keeps the binary at ordnance_mesh). Categories
+##          keep it out of the Games menu on Raspberry Pi OS.
+## @author OrdnanceMesh Project
+## @license Apache-2.0
+[Desktop Entry]
+Type=Application
+Name=OrdnanceMesh
+Comment=Off-grid Meshtastic / MeshCore tactical client
+Exec=/opt/ordnancemesh/ordnance_mesh
+Icon=ordnancemesh
+Terminal=false
+Categories=Network;Utility;HamRadio;
